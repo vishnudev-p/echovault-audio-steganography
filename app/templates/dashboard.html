@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+{% import "partials/icons.html" as icons %}
+
+<div class="app-shell">
+  {% include "partials/sidebar.html" %}
+
+  <div class="app-main">
+    <div class="page-head">
+      <div>
+        <h1>Welcome back, {{ current_user.full_name.split(' ')[0] }}.</h1>
+        <p class="text-secondary">Here's what's happening with your hidden messages.</p>
+      </div>
+      <a href="{{ url_for('stego.encode') }}" class="btn btn-primary">{{ icons.icon('lock') }} Encode a new file</a>
+    </div>
+
+    <div class="grid-3 mt-24">
+      <div class="glass-card stat-card">
+        <span class="stat-icon">{{ icons.icon('lock') }}</span>
+        <div>
+          <div class="stat-value">{{ encoded_count }}</div>
+          <div class="stat-label">Files encoded</div>
+        </div>
+      </div>
+      <div class="glass-card stat-card">
+        <span class="stat-icon">{{ icons.icon('unlock') }}</span>
+        <div>
+          <div class="stat-value">{{ decoded_count }}</div>
+          <div class="stat-label">Files decoded</div>
+        </div>
+      </div>
+      <div class="glass-card stat-card">
+        <span class="stat-icon">{{ icons.icon('shield') }}</span>
+        <div>
+          <div class="stat-value">{{ encoded_count + decoded_count }}</div>
+          <div class="stat-label">Total actions</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-card glass-card--pad mt-24">
+      <div class="row between">
+        <h3>Recent activity</h3>
+        <a href="{{ url_for('stego.history') }}" style="font-size:0.84rem;color:var(--accent-cyan-strong);font-weight:600">View all {{ icons.icon('chevron-right') }}</a>
+      </div>
+
+      {% if recent_jobs %}
+      <div class="timeline mt-16">
+        {% for job in recent_jobs %}
+        <div class="timeline-row">
+          <span class="timeline-dot {{ job.action }}">{{ icons.icon('lock' if job.action == 'encode' else 'unlock') }}</span>
+          <div class="timeline-body">
+            <div class="timeline-title">
+              {{ 'Encoded' if job.action == 'encode' else 'Decoded' }} <span class="mono">{{ job.source_filename }}</span>
+            </div>
+            <div class="timeline-meta">{{ job.algorithm_label() }} · {{ job.created_at.strftime('%d %b %Y, %H:%M') }}{% if job.encrypted %} · password protected{% endif %}</div>
+          </div>
+          {% if job.action == 'encode' %}
+          <a href="{{ url_for('stego.download', job_id=job.id) }}" class="icon-btn" title="Download">{{ icons.icon('download') }}</a>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        {{ icons.icon('file-audio') }}
+        <p>No activity yet. Encode your first file to see it here.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

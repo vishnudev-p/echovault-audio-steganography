@@ -1,0 +1,8 @@
+{% import "partials/icons.html" as icons %}
+<aside class="app-sidebar">
+  <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if request.endpoint == 'main.dashboard' }}">{{ icons.icon('dashboard') }} Dashboard</a>
+  <a href="{{ url_for('stego.encode') }}" class="{{ 'active' if request.endpoint == 'stego.encode' }}">{{ icons.icon('lock') }} Encode audio</a>
+  <a href="{{ url_for('stego.decode') }}" class="{{ 'active' if request.endpoint == 'stego.decode' }}">{{ icons.icon('unlock') }} Decode audio</a>
+  <a href="{{ url_for('stego.history') }}" class="{{ 'active' if request.endpoint == 'stego.history' }}">{{ icons.icon('history') }} History</a>
+  <a href="{{ url_for('main.profile') }}" class="{{ 'active' if request.endpoint == 'main.profile' }}">{{ icons.icon('settings') }} Profile settings</a>
+</aside>

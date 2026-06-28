@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+{% block content %}
+{% import "partials/icons.html" as icons %}
+
+<div class="app-shell">
+  {% include "partials/sidebar.html" %}
+
+  <div class="app-main">
+    <div class="page-head">
+      <div>
+        <h1>Your file history</h1>
+        <p class="text-secondary">Everything you've encoded or decoded, newest first.</p>
+      </div>
+    </div>
+
+    {% if jobs %}
+    <div class="history-list">
+      {% for job in jobs %}
+      <div class="glass-card history-row">
+        <span class="history-icon">{{ icons.icon('lock' if job.action == 'encode' else 'unlock') }}</span>
+
+        <div class="history-main">
+          <div class="history-name">
+            {{ job.output_filename if job.action == 'encode' else job.source_filename }}
+          </div>
+          <div class="history-sub">
+            {{ job.created_at.strftime('%d %b %Y, %H:%M') }} ·
+            {{ 'Encoded' if job.action == 'encode' else 'Decoded' }} ·
+            {{ job.algorithm_label() }}
+            {% if job.encrypted %} · password protected{% endif %}
+          </div>
+        </div>
+
+        <span class="badge {{ 'badge-violet' if job.algorithm == 'lsb' else 'badge-cyan' }}">{{ job.algorithm_label() }}</span>
+
+        <div class="history-actions">
+          {% if job.action == 'encode' %}
+          <a href="{{ url_for('stego.download', job_id=job.id) }}" class="icon-btn" title="Download">{{ icons.icon('download') }}</a>
+          {% endif %}
+          <form method="POST" action="{{ url_for('stego.delete', job_id=job.id) }}" onsubmit="return confirm('Remove this from your history? This cannot be undone.');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="icon-btn" title="Delete" style="color:var(--danger)">{{ icons.icon('trash') }}</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="glass-card empty-state">
+      {{ icons.icon('file-audio') }}
+      <p>No files yet. <a href="{{ url_for('stego.encode') }}" style="color:var(--accent-cyan-strong);font-weight:600">Encode your first message</a> to get started.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

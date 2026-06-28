@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}EchoVault{% endblock %} · EchoVault</title>
+  <meta name="description" content="Hide secret messages inside audio files with EchoVault — a modern, browser-based audio steganography tool.">
+  {% if csrf_token %}<meta name="csrf-token" content="{{ csrf_token() }}">{% endif %}
+
+  <script>
+    // Apply saved theme before first paint to avoid a flash of the wrong theme.
+    (function () {
+      try {
+        var saved = localStorage.getItem("echovault-theme");
+        if (saved) document.documentElement.setAttribute("data-theme", saved);
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+{% import "partials/icons.html" as icons %}
+
+<nav class="site-nav">
+  <div class="nav-inner container">
+    <a href="{{ url_for('main.landing') }}" class="brand">
+      <span class="brand-mark">{{ icons.icon('waveform') }}</span>
+      EchoVault
+    </a>
+
+    <ul class="nav-links" data-nav-links>
+      {% if current_user.is_authenticated %}
+        <li><a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if request.endpoint == 'main.dashboard' }}">Dashboard</a></li>
+        <li><a href="{{ url_for('stego.encode') }}" class="{{ 'active' if request.endpoint == 'stego.encode' }}">Encode</a></li>
+        <li><a href="{{ url_for('stego.decode') }}" class="{{ 'active' if request.endpoint == 'stego.decode' }}">Decode</a></li>
+        <li><a href="{{ url_for('stego.history') }}" class="{{ 'active' if request.endpoint == 'stego.history' }}">History</a></li>
+        <li><a href="{{ url_for('main.about') }}" class="{{ 'active' if request.endpoint == 'main.about' }}">About</a></li>
+      {% else %}
+        <li><a href="{{ url_for('main.about') }}" class="{{ 'active' if request.endpoint == 'main.about' }}">About</a></li>
+        <li><a href="{{ url_for('main.contact') }}" class="{{ 'active' if request.endpoint == 'main.contact' }}">Contact</a></li>
+      {% endif %}
+    </ul>
+
+    <div class="nav-actions">
+      <button class="icon-btn" data-theme-toggle title="Toggle dark / light theme" aria-label="Toggle theme">
+        <span class="icon-sun">{{ icons.icon('sun') }}</span>
+        <span class="icon-moon" style="display:none">{{ icons.icon('moon') }}</span>
+      </button>
+
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('main.profile') }}" class="user-pill" title="Profile settings">
+          <span class="avatar" style="background:{{ current_user.avatar_color() }}">{{ current_user.initial() }}</span>
+          <span class="hide-sm">{{ current_user.full_name.split(' ')[0] }}</span>
+        </a>
+        <a href="{{ url_for('auth.logout') }}" class="icon-btn" title="Log out" aria-label="Log out">{{ icons.icon('log-out') }}</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}" class="btn btn-ghost btn-sm">Log in</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Sign up</a>
+      {% endif %}
+
+      <button class="nav-toggle" data-nav-toggle aria-label="Open menu">{{ icons.icon('menu') }}</button>
+    </div>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-stack">
+      {% for category, message in messages %}
+        <div class="flash flash-{{ 'error' if category == 'error' else category }}">
+          {% if category == 'success' %}{{ icons.icon('check-circle') }}
+          {% elif category == 'error' %}{{ icons.icon('alert-circle') }}
+          {% else %}{{ icons.icon('info') }}{% endif %}
+          <span>{{ message }}</span>
+          <button data-flash-close aria-label="Dismiss">&times;</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<main class="page-fade">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="row" style="gap:10px">
+      <span class="brand-mark" style="width:26px;height:26px;border-radius:8px">{{ icons.icon('waveform', 'mt-0') }}</span>
+      <span class="muted" style="font-size:0.84rem">© {{ current_year }} EchoVault — an audio steganography project.</span>
+    </div>
+    <div class="footer-links">
+      <a href="{{ url_for('main.about') }}">About</a>
+      <a href="{{ url_for('main.contact') }}">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

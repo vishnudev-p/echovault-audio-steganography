@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}File too large{% endblock %}
+{% block content %}
+<div class="container section text-center">
+  <div class="glass-card glass-card--pad" style="max-width:460px;margin:0 auto">
+    <h1 style="font-size:1.8rem;margin-bottom:10px">File too large</h1>
+    <p>That file is bigger than the 25 MB upload limit. Try a shorter clip.</p>
+    <a href="javascript:history.back()" class="btn btn-primary mt-24">Go back</a>
+  </div>
+</div>
+{% endblock %}

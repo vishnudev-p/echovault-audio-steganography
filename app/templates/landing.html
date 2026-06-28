@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Hide messages inside audio{% endblock %}
+
+{% block content %}
+{% import "partials/icons.html" as icons %}
+
+<section class="container hero">
+  <div>
+    <span class="hero-eyebrow">{{ icons.icon('sparkles') }} Audio steganography, reinvented</span>
+    <h1>Hide a secret <span class="gradient-text">inside a sound wave</span> nobody thinks to look at.</h1>
+    <p class="lede">EchoVault tucks a private message into the audio samples of a WAV file using two real steganography techniques — Least Significant Bit and Phase Coding. The file plays back completely normally. Only someone with EchoVault (and your password, if you set one) can pull the message back out.</p>
+    <div class="hero-cta">
+      <a href="{{ url_for('auth.register') }}" class="btn btn-primary">{{ icons.icon('arrow-right') }} Create a free account</a>
+      <a href="{{ url_for('main.about') }}" class="btn btn-ghost">How it works</a>
+    </div>
+  </div>
+
+  <div class="waveform-stage">
+    <div class="glass-card waveform-card">
+      <div class="lock-pattern" style="border-radius:24px"></div>
+      <div class="row between">
+        <span class="badge badge-violet">{{ icons.icon('waveform') }} sample.wav</span>
+        <span class="badge badge-cyan">{{ icons.icon('lock') }} protected</span>
+      </div>
+      <div class="waveform-bars">
+        {% for i in range(28) %}
+        <span style="animation-delay:{{ (i * 0.07) | round(2) }}s"></span>
+        {% endfor %}
+      </div>
+      <div class="bit-stream">
+        <span>01001</span><span class="lit">10110</span><span>00101</span><span class="lit">11010</span><span>01100</span>
+      </div>
+      <span class="waveform-float-bit" style="left:12%;animation-delay:0s">0</span>
+      <span class="waveform-float-bit" style="left:35%;animation-delay:1.3s">1</span>
+      <span class="waveform-float-bit" style="left:58%;animation-delay:2.6s">1</span>
+      <span class="waveform-float-bit" style="left:78%;animation-delay:0.7s">0</span>
+    </div>
+  </div>
+</section>
+
+<section class="container section" id="how-it-works">
+  <div class="section-head">
+    <h2>Three steps, one hidden message</h2>
+    <p>No command line, no Tkinter window — just a browser.</p>
+  </div>
+  <div class="grid-3">
+    <div class="glass-card feature-card">
+      <span class="badge badge-violet mono">01</span>
+      <h3 class="mt-16">Upload a WAV file</h3>
+      <p>Drag in any uncompressed audio clip. EchoVault reads it instantly and shows you exactly how many characters it can hide.</p>
+    </div>
+    <div class="glass-card feature-card">
+      <span class="badge badge-violet mono">02</span>
+      <h3 class="mt-16">Write your message</h3>
+      <p>Type the text you want to hide, pick LSB or Phase Coding, and add an optional password to encrypt it before it's embedded.</p>
+    </div>
+    <div class="glass-card feature-card">
+      <span class="badge badge-violet mono">03</span>
+      <h3 class="mt-16">Download &amp; share</h3>
+      <p>Get back a WAV file that sounds identical to the original. Only EchoVault — and your password — can reveal what's inside.</p>
+    </div>
+  </div>
+</section>
+
+<section class="container section">
+  <div class="section-head">
+    <h2>Built for people who care how their tools work</h2>
+    <p>Two real algorithms, not a black box.</p>
+  </div>
+  <div class="grid-4">
+    <div class="glass-card feature-card">
+      <span class="feature-icon">{{ icons.icon('layers') }}</span>
+      <h3>Least Significant Bit</h3>
+      <p>Hides one bit of your message in the last bit of every audio sample. High capacity, simple, effective.</p>
+    </div>
+    <div class="glass-card feature-card">
+      <span class="feature-icon">{{ icons.icon('cpu') }}</span>
+      <h3>Phase Coding</h3>
+      <p>Hides your message in the phase spectrum of the audio using an FFT — harder to detect by ear, lower capacity.</p>
+    </div>
+    <div class="glass-card feature-card">
+      <span class="feature-icon">{{ icons.icon('key') }}</span>
+      <h3>Optional encryption</h3>
+      <p>Add a password and your message is encrypted before it's hidden, so the audio alone never reveals it.</p>
+    </div>
+    <div class="glass-card feature-card">
+      <span class="feature-icon">{{ icons.icon('history') }}</span>
+      <h3>Personal history</h3>
+      <p>Every file you encode or decode is saved to your dashboard, so you can find and re-download it later.</p>
+    </div>
+  </div>
+</section>
+
+<section class="container section">
+  <div class="glass-card glass-card--pad text-center" style="background:linear-gradient(135deg, rgba(139,92,246,0.14), rgba(34,211,238,0.08))">
+    <h2>Ready to hide your first message?</h2>
+    <p class="mt-8" style="max-width:420px;margin:8px auto 26px">It takes less than a minute, and the account is free.</p>
+    <a href="{{ url_for('auth.register') }}" class="btn btn-primary">{{ icons.icon('arrow-right') }} Get started</a>
+  </div>
+</section>
+{% endblock %}

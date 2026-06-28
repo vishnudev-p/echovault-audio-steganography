@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Decode audio{% endblock %}
+{% block content %}
+{% import "partials/icons.html" as icons %}
+
+<div class="app-shell">
+  {% include "partials/sidebar.html" %}
+
+  <div class="app-main">
+    <div class="page-head">
+      <div>
+        <h1>Decode a message from audio</h1>
+        <p class="text-secondary">Upload an encoded WAV file and pick the algorithm it was hidden with.</p>
+      </div>
+    </div>
+
+    <div class="glass-card glass-card--pad" style="max-width:680px">
+      <form method="POST" enctype="multipart/form-data" data-loading-form>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="field">
+          <label>Encoded audio file (WAV)</label>
+          <div class="dropzone" data-dropzone>
+            {{ icons.icon('upload') }}
+            <div class="dz-title">Drag &amp; drop the encoded WAV file here</div>
+            <div class="dz-sub">or click to browse · max 25 MB</div>
+            <input type="file" name="audio_file" accept=".wav" required>
+          </div>
+          <div class="file-chip" data-file-chip style="display:none">
+            {{ icons.icon('file-audio') }}
+            <div class="file-meta">
+              <div class="file-name" data-file-name></div>
+              <div class="file-size" data-file-size></div>
+            </div>
+          </div>
+          <audio class="preview-player" controls data-audio-preview style="display:none"></audio>
+        </div>
+
+        <div class="field">
+          <label>Algorithm used to hide the message</label>
+          <div class="algo-choices">
+            <label class="algo-choice">
+              <input type="radio" name="algorithm" value="lsb" checked>
+              <div class="algo-card">
+                <h4>Least Significant Bit</h4>
+                <p>Choose this if the file was encoded with LSB.</p>
+              </div>
+            </label>
+            <label class="algo-choice">
+              <input type="radio" name="algorithm" value="phase">
+              <div class="algo-card">
+                <h4>Phase Coding</h4>
+                <p>Choose this if the file was encoded with Phase Coding.</p>
+              </div>
+            </label>
+          </div>
+          <p class="field-hint">Pick the same algorithm the file was encoded with. LSB will reliably tell you if it picks the wrong one, but Phase Coding may still produce garbled text instead of a clear error — if the result looks like nonsense, try the other algorithm.</p>
+        </div>
+
+        <div class="field">
+          <label for="password">Password <span class="muted" style="font-weight:400">(only if the message is protected)</span></label>
+          <div class="input-with-icon">
+            <input class="input" type="password" id="password" name="password" placeholder="Leave blank if no password was set">
+            <button type="button" class="field-icon-btn" data-toggle-password="password" aria-label="Show password">{{ icons.icon('eye') }}</button>
+          </div>
+          {% if needs_password %}
+          <p class="field-error">{{ icons.icon('alert-circle') }} This message is password protected. Re-select the file, enter the password, and try again.</p>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" data-submit-btn data-loading-text="Searching for a hidden message…">
+          {{ icons.icon('unlock') }} Reveal message
+        </button>
+      </form>
+    </div>
+
+    {% if decoded_message is not none %}
+    <div class="glass-card result-panel" style="max-width:680px">
+      <div class="result-head">
+        <span class="result-icon">{{ icons.icon('check-circle') }}</span>
+        <div>
+          <h3>Message revealed</h3>
+          <p class="text-secondary" style="font-size:0.85rem">Here's what was hidden inside the file.</p>
+        </div>
+      </div>
+      <div class="decoded-box">{{ decoded_message }}</div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

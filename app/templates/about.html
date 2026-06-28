@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+{% import "partials/icons.html" as icons %}
+
+<div class="container section" style="max-width:820px">
+  <div class="section-head" style="margin-bottom:36px">
+    <span class="hero-eyebrow">{{ icons.icon('shield') }} About this project</span>
+    <h2 class="mt-16">What EchoVault actually does</h2>
+    <p>A plain-English look at the two techniques hiding behind the glass cards.</p>
+  </div>
+
+  <div class="glass-card glass-card--pad stack">
+    <div>
+      <h3>The short version</h3>
+      <p class="mt-8">Audio steganography means hiding a message inside an audio file without changing how it sounds. EchoVault started as a small desktop app built with Python and Tkinter. This version is the same idea, rebuilt as a website with accounts, a history of your files, and a much nicer interface — but the actual hiding logic is the same two algorithms, just cleaned up.</p>
+    </div>
+
+    <hr class="divider">
+
+    <div>
+      <h3 class="row" style="gap:10px">{{ icons.icon('layers', 'mt-0') }} Least Significant Bit (LSB)</h3>
+      <p class="mt-8">Every sample in a digital audio file is just a number. LSB steganography changes only the very last bit of that number — the part that has the smallest possible effect on the sound — and uses it to store one bit of your message. Change enough of those last bits in a row, in order, and you've spelled out your whole message. The change is far too small to hear, but it's also not very hard to detect with the right tools, which is the usual trade-off with LSB: lots of room to hide a long message, in exchange for being easier to spot if someone goes looking.</p>
+    </div>
+
+    <hr class="divider">
+
+    <div>
+      <h3 class="row" style="gap:10px">{{ icons.icon('cpu', 'mt-0') }} Phase Coding</h3>
+      <p class="mt-8">Phase coding takes a different approach. It breaks the audio into a block of frequencies using a Fourier transform (the same maths behind equalizers and audio visualizers), and hides the message in the <em>phase</em> of those frequencies rather than their volume. Human hearing is much less sensitive to phase than to volume, so this is harder to notice — by ear or with simple analysis tools — than LSB. The trade-off is capacity: the message has to fit inside one fixed-size block, so it can only hold a short amount of text.</p>
+    </div>
+
+    <hr class="divider">
+
+    <div>
+      <h3 class="row" style="gap:10px">{{ icons.icon('key', 'mt-0') }} Optional password protection</h3>
+      <p class="mt-8">If you add a password when encoding, EchoVault encrypts your message first and hides the encrypted result instead of the plain text. Even if someone runs the correct algorithm on your file, all they'll get back is unreadable ciphertext without your password.</p>
+    </div>
+
+    <hr class="divider">
+
+    <div>
+      <h3>Honest limitations</h3>
+      <ul style="padding-left:20px;color:var(--text-secondary);line-height:1.8">
+        <li>Only uncompressed WAV files are supported. MP3 and other compressed formats throw away exactly the kind of fine detail this technique relies on, so a hidden message wouldn't survive being saved as MP3.</li>
+        <li>Phase Coding can only hide a short message (under 100 characters) because of how it works.</li>
+        <li>This is a learning project, not an audited security product — don't use it to hide anything where the consequences of failure are serious.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

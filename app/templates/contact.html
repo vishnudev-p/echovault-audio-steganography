@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Contact{% endblock %}
+{% block content %}
+{% import "partials/icons.html" as icons %}
+
+<div class="container section" style="max-width:520px">
+  <div class="glass-card glass-card--pad">
+    <h1 style="font-size:1.6rem">Get in touch</h1>
+    <p class="mt-8">Questions, bug reports, or ideas for EchoVault — send a note below.</p>
+
+    <form method="POST" class="mt-24" data-loading-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="field">
+        <label for="name">Your name</label>
+        <input class="input" type="text" id="name" name="name" required>
+      </div>
+      <div class="field">
+        <label for="email">Your email</label>
+        <input class="input" type="email" id="email" name="email" required>
+      </div>
+      <div class="field">
+        <label for="message">Message</label>
+        <textarea class="input" id="message" name="message" rows="5" required></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" data-submit-btn data-loading-text="Sending…">
+        {{ icons.icon('send') }} Send message
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

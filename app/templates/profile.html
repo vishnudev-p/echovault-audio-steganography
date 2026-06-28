@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Profile settings{% endblock %}
+{% block content %}
+{% import "partials/icons.html" as icons %}
+
+<div class="app-shell">
+  {% include "partials/sidebar.html" %}
+
+  <div class="app-main">
+    <div class="page-head">
+      <div>
+        <h1>Profile settings</h1>
+        <p class="text-secondary">Manage your account details and password.</p>
+      </div>
+    </div>
+
+    <div class="row mt-8" style="gap:14px;margin-bottom:24px">
+      <span class="avatar avatar-lg" style="background:{{ current_user.avatar_color() }}">{{ current_user.initial() }}</span>
+      <div>
+        <h3 style="font-size:1.05rem">{{ current_user.full_name }}</h3>
+        <p class="muted" style="font-size:0.84rem">@{{ current_user.username }} · joined {{ current_user.created_at.strftime('%B %Y') }}</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="glass-card glass-card--pad">
+        <h3 class="mt-0">Account details</h3>
+        <form method="POST" class="mt-16" data-loading-form>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="form_type" value="details">
+
+          <div class="field">
+            <label for="full_name">Full name</label>
+            <input class="input" type="text" id="full_name" name="full_name" value="{{ current_user.full_name }}" required>
+          </div>
+          <div class="field">
+            <label for="email">Email address</label>
+            <input class="input" type="email" id="email" name="email" value="{{ current_user.email }}" required>
+          </div>
+          <div class="field">
+            <label>Username</label>
+            <input class="input" type="text" value="{{ current_user.username }}" disabled style="opacity:0.6">
+            <p class="field-hint">Usernames can't be changed after sign up.</p>
+          </div>
+
+          <button type="submit" class="btn btn-primary" data-submit-btn data-loading-text="Saving…">
+            {{ icons.icon('check-circle') }} Save changes
+          </button>
+        </form>
+      </div>
+
+      <div class="glass-card glass-card--pad">
+        <h3 class="mt-0">Change password</h3>
+        <form method="POST" class="mt-16" data-loading-form>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="form_type" value="password">
+
+          <div class="field">
+            <label for="current_password">Current password</label>
+            <input class="input" type="password" id="current_password" name="current_password" required>
+          </div>
+          <div class="field">
+            <label for="new_password">New password</label>
+            <input class="input" type="password" id="new_password" name="new_password" required data-password-strength-input>
+            <div class="strength-meter" data-password-strength-meter data-score="0">
+              <span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="confirm_password">Confirm new password</label>
+            <input class="input" type="password" id="confirm_password" name="confirm_password" required>
+          </div>
+
+          <button type="submit" class="btn btn-ghost" data-submit-btn data-loading-text="Updating…">
+            {{ icons.icon('key') }} Update password
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Encode audio{% endblock %}
+{% block content %}
+{% import "partials/icons.html" as icons %}
+
+<div class="app-shell">
+  {% include "partials/sidebar.html" %}
+
+  <div class="app-main">
+    <div class="page-head">
+      <div>
+        <h1>Encode a message into audio</h1>
+        <p class="text-secondary">Upload a WAV file, write your message, and choose how to hide it.</p>
+      </div>
+    </div>
+
+    <div class="glass-card glass-card--pad" style="max-width:680px">
+      <form method="POST" enctype="multipart/form-data" data-loading-form>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="field">
+          <label>Audio file (WAV only)</label>
+          <div class="dropzone" data-dropzone data-info-url="{{ url_for('stego.audio_info') }}">
+            {{ icons.icon('upload') }}
+            <div class="dz-title">Drag &amp; drop a WAV file here</div>
+            <div class="dz-sub">or click to browse · max 25 MB</div>
+            <input type="file" name="audio_file" accept=".wav" required>
+          </div>
+          <div class="file-chip" data-file-chip style="display:none">
+            {{ icons.icon('file-audio') }}
+            <div class="file-meta">
+              <div class="file-name" data-file-name></div>
+              <div class="file-size" data-file-size></div>
+            </div>
+          </div>
+          <audio class="preview-player" controls data-audio-preview style="display:none"></audio>
+        </div>
+
+        <div class="field">
+          <label>Algorithm</label>
+          <div class="algo-choices">
+            <label class="algo-choice">
+              <input type="radio" name="algorithm" value="lsb" checked data-algo-radio data-capacity="0">
+              <div class="algo-card">
+                <h4>Least Significant Bit</h4>
+                <p>High capacity · up to <span data-capacity-lsb>select a file</span></p>
+              </div>
+            </label>
+            <label class="algo-choice">
+              <input type="radio" name="algorithm" value="phase" data-algo-radio data-capacity="{{ phase_max_chars }}">
+              <div class="algo-card">
+                <h4>Phase Coding</h4>
+                <p>Subtler, fixed size · up to <span data-capacity-phase>{{ phase_max_chars }}</span> characters · no password support</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="message">Secret message</label>
+          <textarea class="input" id="message" name="message" placeholder="Type the message you want to hide…" required data-char-counter-input></textarea>
+          <div class="char-counter" data-char-counter-output data-max="0">0 characters</div>
+        </div>
+
+        <div class="field" data-password-field>
+          <label for="password">Encryption password <span class="muted" style="font-weight:400">(optional, Least Significant Bit only)</span></label>
+          <div class="input-with-icon">
+            <input class="input" type="password" id="password" name="password" placeholder="Leave blank for no encryption">
+            <button type="button" class="field-icon-btn" data-toggle-password="password" aria-label="Show password">{{ icons.icon('eye') }}</button>
+          </div>
+          <p class="field-hint">If you set a password, you'll need the exact same one to decode this file later. Phase Coding's small capacity can't fit an encrypted message, so this field is disabled when Phase Coding is selected.</p>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" data-submit-btn data-loading-text="Hiding your message…">
+          {{ icons.icon('lock') }} Hide message in audio
+        </button>
+      </form>
+    </div>
+
+    {% if result_job %}
+    <div class="glass-card result-panel" style="max-width:680px">
+      <div class="result-head">
+        <span class="result-icon">{{ icons.icon('check-circle') }}</span>
+        <div>
+          <h3>Your message is hidden</h3>
+          <p class="text-secondary" style="font-size:0.85rem">{{ result_job.algorithm_label() }}{% if result_job.encrypted %} · password protected{% endif %}</p>
+        </div>
+      </div>
+
+      <audio class="preview-player" controls src="{{ url_for('stego.preview', job_id=result_job.id) }}"></audio>
+
+      <div class="row between mt-16" style="flex-wrap:wrap;gap:12px">
+        <span class="mono" style="font-size:0.84rem">{{ result_job.output_filename }}</span>
+        <a href="{{ url_for('stego.download', job_id=result_job.id) }}" class="btn btn-primary btn-sm">{{ icons.icon('download') }} Download file</a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
